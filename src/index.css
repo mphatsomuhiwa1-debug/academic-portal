@@ -1,0 +1,157 @@
+@import "tailwindcss";
+
+/* ============================================================
+   BLACK THEME — Clean, Professional, Minimal
+   ============================================================ */
+
+:root {
+  /* Backgrounds */
+  --bg-primary: #000000;
+  --bg-secondary: #0a0a0a;
+  --bg-tertiary: #111111;
+  --bg-card: #141414;
+  --bg-card-hover: #1a1a1a;
+  --bg-elevated: #1a1a1a;
+  
+  /* Borders */
+  --border-subtle: #1a1a1a;
+  --border-medium: #2a2a2a;
+  --border-strong: #333333;
+  
+  /* Text */
+  --text-primary: #ffffff;
+  --text-secondary: #a0a0a0;
+  --text-tertiary: #666666;
+  --text-inverse: #000000;
+  
+  /* Accent — Clean Blue-White */
+  --accent: #3b82f6;
+  --accent-hover: #60a5fa;
+  --accent-subtle: #1a2a4a;
+  --accent-ring: #3b82f6;
+  
+  /* Status Colors (muted) */
+  --success: #22c55e;
+  --warning: #eab308;
+  --danger: #ef4444;
+  --info: #3b82f6;
+}
+
+/* ============================================================
+   BASE
+   ============================================================ */
+
+* {
+  border-color: var(--border-subtle);
+}
+
+html {
+  background: var(--bg-primary);
+}
+
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ============================================================
+   SCROLLBAR
+   ============================================================ */
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-secondary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-medium);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
+
+/* ============================================================
+   SELECTION
+   ============================================================ */
+
+::selection {
+  background: var(--accent);
+  color: var(--text-inverse);
+}
+
+/* ============================================================
+   TAILWIND OVERRIDES — Dark Mode Only
+   ============================================================ */
+
+/* All dark classes become default */
+.dark\:bg-slate-800 {
+  background: var(--bg-card) !important;
+}
+.dark\:bg-slate-900 {
+  background: var(--bg-secondary) !important;
+}
+.dark\:bg-slate-950 {
+  background: var(--bg-primary) !important;
+}
+.dark\:bg-slate-800\/90 {
+  background: rgba(20, 20, 20, 0.9) !important;
+}
+.dark\:bg-slate-900\/40 {
+  background: rgba(10, 10, 10, 0.4) !important;
+}
+.dark\:bg-slate-700 {
+  background: var(--bg-tertiary) !important;
+}
+.dark\:bg-slate-700\/60 {
+  background: rgba(17, 17, 17, 0.6) !important;
+}
+.dark\:bg-slate-900\/30 {
+  background: rgba(10, 10, 10, 0.3) !important;
+}
+
+/* Text colors */
+.dark\:text-white {
+  color: var(--text-primary) !important;
+}
+.dark\:text-slate-100 {
+  color: var(--text-primary) !important;
+}
+.dark\:text-slate-200 {
+  color: var(--text-primary) !important;
+}
+.dark\:text-slate-300 {
+  color: var(--text-secondary) !important;
+}
+.dark\:text-slate-400 {
+  color: var(--text-tertiary) !important;
+}
+
+/* Borders */
+.dark\:border-slate-700 {
+  border-color: var(--border-medium) !important;
+}
+.dark\:border-slate-800 {
+  border-color: var(--border-subtle) !important;
+}
+
+/* Cards */
+.dark\:bg-slate-800\/90 {
+  background: var(--bg-card) !important;
+}
+
+/* Input backgrounds */
+.dark\:bg-slate-900 {
+  background: var(--bg-secondary) !important;
+}
+.dark\:bg-slate-800 {
+  background: var(--bg-card) !important;
+}
