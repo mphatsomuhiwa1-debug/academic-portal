@@ -30,3 +30,11 @@ pnpm-debug.log*
 *.sw?
 .DS_Store
 Thumbs.db
+
+#Environment secrets
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+#Backend build output
+backend/dist/
