@@ -4,9 +4,12 @@ import {
   varchar,
   text,
   timestamp,
+  boolean,
   uniqueIndex,
   check,
   unique,
+  integer,
+  date,
 } from "drizzle-orm/pg-core";
 
 import { sql } from "drizzle-orm";
@@ -191,4 +194,363 @@ export const passwordResetTokens = pgTable(
       withTimezone: true,
     }).notNull().defaultNow(),
   }
+);
+
+
+export const institutions = pgTable(
+  "institutions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+
+    name: varchar("name", { length: 200 }).notNull(),
+
+    shortName: varchar("short_name", { length: 50 }),
+
+    institutionType: varchar("institution_type", {
+      length: 30,
+    }).notNull(),
+
+    countryCode: varchar("country_code", {
+      length: 2,
+    }).notNull(),
+
+    website: text("website"),
+
+    description: text("description"),
+
+    isActive: boolean("is_active").notNull().default(true),
+
+    createdAt: timestamp("created_at", {
+      withTimezone: true,
+    }).notNull().defaultNow(),
+
+    updatedAt: timestamp("updated_at", {
+      withTimezone: true,
+    }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("institutions_name_country_unique").on(
+      sql`lower(${table.name})`,
+      table.countryCode
+    ),
+
+    check(
+      "institutions_type_check",
+      sql`${table.institutionType} IN ('university', 'college', 'technical_institute', 'other')`
+    ),
+
+    check(
+      "institutions_country_code_check",
+      sql`${table.countryCode} ~ '^[A-Z]{2}$'`
+    ),
+  ]
+);
+
+
+export const programmes = pgTable(
+  "programmes",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+
+    institutionId: uuid("institution_id")
+      .notNull()
+      .references(() => institutions.id, {
+        onDelete: "restrict",
+      }),
+
+    name: varchar("name", { length: 200 }).notNull(),
+
+    code: varchar("code", { length: 50 }),
+
+    qualification: varchar("qualification", {
+      length: 100,
+    }),
+
+    durationYears: integer("duration_years").notNull(),
+
+    isActive: boolean("is_active").notNull().default(true),
+
+    createdAt: timestamp("created_at", {
+      withTimezone: true,
+    }).notNull().defaultNow(),
+
+    updatedAt: timestamp("updated_at", {
+      withTimezone: true,
+    }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("programmes_institution_name_unique").on(
+      table.institutionId,
+      sql`lower(${table.name})`
+    ),
+
+    check(
+      "programmes_duration_positive_check",
+      sql`${table.durationYears} > 0`
+    ),
+  ]
+);
+
+
+export const academicYears = pgTable(
+  "academic_years",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+
+    institutionId: uuid("institution_id")
+      .notNull()
+      .references(() => institutions.id, {
+        onDelete: "restrict",
+      }),
+
+    name: varchar("name", { length: 50 }).notNull(),
+
+    startDate: date("start_date", {
+      mode: "string",
+    }).notNull(),
+
+    endDate: date("end_date", {
+      mode: "string",
+    }).notNull(),
+
+    isCurrent: boolean("is_current")
+      .notNull()
+      .default(false),
+
+    createdAt: timestamp("created_at", {
+      withTimezone: true,
+    }).notNull().defaultNow(),
+
+    updatedAt: timestamp("updated_at", {
+      withTimezone: true,
+    }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("academic_years_institution_name_unique").on(
+      table.institutionId,
+      table.name
+    ),
+
+    // An institution can have only one current academic year.
+    uniqueIndex("academic_years_one_current_per_institution")
+      .on(table.institutionId)
+      .where(sql`${table.isCurrent} = true`),
+
+    check(
+      "academic_years_valid_dates_check",
+      sql`${table.startDate} < ${table.endDate}`
+    ),
+  ]
+);
+
+
+export const academicPeriods = pgTable(
+  "academic_periods",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+
+    academicYearId: uuid("academic_year_id")
+      .notNull()
+      .references(() => academicYears.id, {
+        onDelete: "restrict",
+      }),
+
+    name: varchar("name", { length: 100 }).notNull(),
+
+    periodType: varchar("period_type", {
+      length: 20,
+    }).notNull(),
+
+    sequence: integer("sequence").notNull(),
+
+    startDate: date("start_date", {
+      mode: "string",
+    }).notNull(),
+
+    endDate: date("end_date", {
+      mode: "string",
+    }).notNull(),
+
+    isCurrent: boolean("is_current")
+      .notNull()
+      .default(false),
+
+    createdAt: timestamp("created_at", {
+      withTimezone: true,
+    }).notNull().defaultNow(),
+
+    updatedAt: timestamp("updated_at", {
+      withTimezone: true,
+    }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("academic_periods_year_name_unique").on(
+      table.academicYearId,
+      sql`lower(${table.name})`
+    ),
+
+    uniqueIndex("academic_periods_year_sequence_unique").on(
+      table.academicYearId,
+      table.sequence
+    ),
+
+    // Only one current period per academic year.
+    uniqueIndex("academic_periods_one_current_per_year")
+      .on(table.academicYearId)
+      .where(sql`${table.isCurrent} = true`),
+
+    check(
+      "academic_periods_type_check",
+      sql`${table.periodType} IN ('semester', 'trimester', 'term', 'quarter', 'other')`
+    ),
+
+    check(
+      "academic_periods_sequence_positive_check",
+      sql`${table.sequence} > 0`
+    ),
+
+    check(
+      "academic_periods_valid_dates_check",
+      sql`${table.startDate} < ${table.endDate}`
+    ),
+  ]
+);
+
+
+export const modules = pgTable(
+  "modules",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+
+    institutionId: uuid("institution_id")
+      .notNull()
+      .references(() => institutions.id, {
+        onDelete: "restrict",
+      }),
+
+    name: varchar("name", { length: 200 }).notNull(),
+
+    code: varchar("code", { length: 50 }),
+
+    description: text("description"),
+
+    creditHours: integer("credit_hours"),
+
+    isActive: boolean("is_active")
+      .notNull()
+      .default(true),
+
+    createdAt: timestamp("created_at", {
+      withTimezone: true,
+    }).notNull().defaultNow(),
+
+    updatedAt: timestamp("updated_at", {
+      withTimezone: true,
+    }).notNull().defaultNow(),
+  },
+  (table) => [
+    // Module codes must be unique within an institution
+    // when a code has been provided.
+    uniqueIndex("modules_institution_code_unique")
+      .on(
+        table.institutionId,
+        sql`lower(${table.code})`
+      )
+      .where(sql`${table.code} IS NOT NULL`),
+
+    check(
+      "modules_credit_hours_positive_check",
+      sql`${table.creditHours} IS NULL OR ${table.creditHours} > 0`
+    ),
+  ]
+);
+
+
+export const programmeModules = pgTable(
+  "programme_modules",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+
+    programmeId: uuid("programme_id")
+      .notNull()
+      .references(() => programmes.id, { onDelete: "restrict" }),
+
+    moduleId: uuid("module_id")
+      .notNull()
+      .references(() => modules.id, { onDelete: "restrict" }),
+
+    yearOfStudy: integer("year_of_study").notNull(),
+
+    periodSequence: integer("period_sequence").notNull(),
+
+    isCompulsory: boolean("is_compulsory").notNull().default(true),
+
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    check(
+      "programme_modules_year_check",
+      sql`${table.yearOfStudy} > 0`
+    ),
+
+    check(
+      "programme_modules_period_check",
+      sql`${table.periodSequence} > 0`
+    ),
+
+    uniqueIndex("programme_modules_unique_assignment").on(
+      table.programmeId,
+      table.moduleId,
+      table.yearOfStudy,
+      table.periodSequence
+    ),
+  ]
+);
+
+
+export const studentAcademicRecords = pgTable(
+  "student_academic_records",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "restrict" }),
+
+    programmeId: uuid("programme_id")
+      .notNull()
+      .references(() => programmes.id, { onDelete: "restrict" }),
+
+    yearOfStudy: integer("year_of_study").notNull(),
+
+    academicPeriodId: uuid("academic_period_id")
+      .notNull()
+      .references(() => academicPeriods.id, { onDelete: "restrict" }),
+
+    isCurrent: boolean("is_current").notNull().default(true),
+
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    check(
+      "student_academic_records_year_check",
+      sql`${table.yearOfStudy} > 0`
+    ),
+
+    uniqueIndex("student_one_current_academic_record")
+      .on(table.userId)
+      .where(sql`${table.isCurrent} = true`),
+  ]
 );

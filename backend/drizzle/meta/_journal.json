@@ -57,6 +57,55 @@
       "when": 1798042479079,
       "tag": "0007_add_deletion_requested_at",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798050874290,
+      "tag": "0008_create_institutions",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798051962795,
+      "tag": "0009_create_programmes",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798052467075,
+      "tag": "0010_create_academic_years",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798052629037,
+      "tag": "0011_create_academic_periods",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798052718783,
+      "tag": "0012_create_modules",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798052946339,
+      "tag": "0013_programme_modules",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798088511845,
+      "tag": "0014_student_academic_records",
+      "breakpoints": true
     }
   ]
 }
