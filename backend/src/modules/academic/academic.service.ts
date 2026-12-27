@@ -1,4 +1,3 @@
-
 import { and, asc, eq } from "drizzle-orm";
 import { db } from "../../db/client.js";
 import {
@@ -6,6 +5,7 @@ import {
   programmes,
   academicYears,
   academicPeriods,
+  users,
 } from "../../db/schema.js";
 
 import {
@@ -126,6 +126,18 @@ export async function updateStudentAcademicRecord(
   input: UpdateAcademicRecordInput
 ) {
   return db.transaction(async (tx) => {
+    // Lock this student's user row.
+    // Other academic updates for this student must wait.
+    const [student] = await tx
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.id, userId))
+      .for("update");
+
+    if (!student) {
+      throw new Error("STUDENT_NOT_FOUND");
+    }
+
     // 1. Confirm that the selected programme exists and is active.
     const [programme] = await tx
       .select({

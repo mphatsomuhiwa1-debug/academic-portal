@@ -9,6 +9,7 @@ import {
   check,
   unique,
   integer,
+  index,
   date,
 } from "drizzle-orm/pg-core";
 
@@ -552,5 +553,175 @@ export const studentAcademicRecords = pgTable(
     uniqueIndex("student_one_current_academic_record")
       .on(table.userId)
       .where(sql`${table.isCurrent} = true`),
+  ]
+);
+
+
+
+export const studyPlans = pgTable(
+  "study_plans",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+
+    title: varchar("title", { length: 200 }).notNull(),
+
+    description: text("description"),
+
+    startDate: date("start_date", { mode: "string" }),
+
+    endDate: date("end_date", { mode: "string" }),
+
+    status: varchar("status", { length: 20 })
+      .notNull()
+      .default("active"),
+
+    createdAt: timestamp("created_at", {
+      withTimezone: true,
+    }).notNull().defaultNow(),
+
+    updatedAt: timestamp("updated_at", {
+      withTimezone: true,
+    }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("study_plans_user_idx").on(table.userId),
+
+    index("study_plans_user_status_idx").on(
+      table.userId,
+      table.status
+    ),
+
+    check(
+      "study_plans_status_check",
+      sql`${table.status} IN ('active', 'completed', 'archived')`
+    ),
+
+    check(
+      "study_plans_valid_dates_check",
+      sql`${table.startDate} IS NULL OR ${table.endDate} IS NULL OR ${table.startDate} <= ${table.endDate}`
+    ),
+  ]
+);
+
+
+export const studyTasks = pgTable(
+  "study_tasks",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+
+    studyPlanId: uuid("study_plan_id")
+      .notNull()
+      .references(() => studyPlans.id, { onDelete: "cascade" }),
+
+    moduleId: uuid("module_id")
+      .references(() => modules.id, { onDelete: "restrict" }),
+
+    title: varchar("title", { length: 200 }).notNull(),
+
+    description: text("description"),
+
+    priority: varchar("priority", { length: 20 })
+      .notNull()
+      .default("medium"),
+
+    status: varchar("status", { length: 20 })
+      .notNull()
+      .default("pending"),
+
+    estimatedDurationMinutes: integer(
+      "estimated_duration_minutes"
+    ),
+
+    dueAt: timestamp("due_at", {
+      withTimezone: true,
+    }),
+
+    createdAt: timestamp("created_at", {
+      withTimezone: true,
+    }).notNull().defaultNow(),
+
+    updatedAt: timestamp("updated_at", {
+      withTimezone: true,
+    }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("study_tasks_plan_idx").on(table.studyPlanId),
+
+    index("study_tasks_module_idx").on(table.moduleId),
+
+    index("study_tasks_plan_status_idx").on(
+      table.studyPlanId,
+      table.status
+    ),
+
+    check(
+      "study_tasks_priority_check",
+      sql`${table.priority} IN ('low', 'medium', 'high')`
+    ),
+
+    check(
+      "study_tasks_status_check",
+      sql`${table.status} IN ('pending', 'in_progress', 'completed', 'cancelled')`
+    ),
+
+    check(
+      "study_tasks_duration_positive_check",
+      sql`${table.estimatedDurationMinutes} IS NULL OR ${table.estimatedDurationMinutes} > 0`
+    ),
+  ]
+);
+
+
+export const studyScheduleEntries = pgTable(
+  "study_schedule_entries",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+
+    studyTaskId: uuid("study_task_id")
+      .notNull()
+      .references(() => studyTasks.id, { onDelete: "cascade" }),
+
+    startsAt: timestamp("starts_at", {
+      withTimezone: true,
+    }).notNull(),
+
+    endsAt: timestamp("ends_at", {
+      withTimezone: true,
+    }).notNull(),
+
+    status: varchar("status", { length: 20 })
+      .notNull()
+      .default("scheduled"),
+
+    createdAt: timestamp("created_at", {
+      withTimezone: true,
+    }).notNull().defaultNow(),
+
+    updatedAt: timestamp("updated_at", {
+      withTimezone: true,
+    }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("study_schedule_entries_task_idx").on(
+      table.studyTaskId
+    ),
+
+    index("study_schedule_entries_starts_at_idx").on(
+      table.startsAt
+    ),
+
+    check(
+      "study_schedule_entries_valid_time_check",
+      sql`${table.startsAt} < ${table.endsAt}`
+    ),
+
+    check(
+      "study_schedule_entries_status_check",
+      sql`${table.status} IN ('scheduled', 'completed', 'cancelled')`
+    ),
   ]
 );
