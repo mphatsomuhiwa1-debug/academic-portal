@@ -11,6 +11,7 @@
     "db:seed": "tsx src/db/seed.ts"
   },
   "dependencies": {
+    "@sqlite.org/sqlite-wasm": "^3.55.0-build1",
     "@supabase/supabase-js": "^2.112.3",
     "@tailwindcss/vite": "^4.3.3",
     "lucide-react": "^1.33.0",
