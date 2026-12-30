@@ -1,17 +1,30 @@
+
 import { SQLiteConnection } from './connection';
 
 function requireElement<T extends Element>(selector: string): T {
-  const el = document.querySelector<T>(selector);
-  if (!el) {
+  const element = document.querySelector<T>(selector);
+
+  if (!element) {
     throw new Error(`Element not found: ${selector}`);
   }
-  return el;
+
+  return element;
 }
 
-const statusElement = requireElement<HTMLParagraphElement>('#status');
-const resultsElement = requireElement<HTMLPreElement>('#results');
-const testButton = requireElement<HTMLButtonElement>('#test-button');
-const reloadButton = requireElement<HTMLButtonElement>('#reload-button');
+const statusElement =
+  requireElement<HTMLParagraphElement>('#status');
+
+const resultsElement =
+  requireElement<HTMLPreElement>('#results');
+
+const testButton =
+  requireElement<HTMLButtonElement>('#test-button');
+
+const reloadButton =
+  requireElement<HTMLButtonElement>('#reload-button');
+
+const diagnosticsButton =
+  requireElement<HTMLButtonElement>('#diagnostics-button');
 
 const connection = new SQLiteConnection();
 
@@ -24,6 +37,7 @@ async function initialise(): Promise<void> {
     const status = await connection.ready();
 
     statusElement.textContent = 'SQLite is ready!';
+
     resultsElement.textContent = [
       `SQLite version: ${status.sqliteVersion}`,
       `Storage: ${status.storage}`,
@@ -31,6 +45,7 @@ async function initialise(): Promise<void> {
     ].join('\n');
 
     testButton.disabled = false;
+    diagnosticsButton.disabled = false;
   } catch (error) {
     statusElement.textContent = 'Database initialisation failed.';
 
@@ -41,24 +56,45 @@ async function initialise(): Promise<void> {
 
 testButton.addEventListener('click', async () => {
   testButton.disabled = true;
-  statusElement.textContent = 'Running persistence test...';
 
   try {
     const result = await connection.runPersistenceTest();
 
-    statusElement.textContent = 'Database operation successful!';
+    statusElement.textContent = 'Persistence test successful!';
 
-    resultsElement.textContent +=
-      `\n\nRecord ID: ${result.recordId}` +
-      `\nMessage: ${result.message}` +
-      `\nRetrieved successfully: ${result.persisted}`;
+    resultsElement.textContent += [
+      '',
+      `Record ID: ${result.recordId}`,
+      `Message: ${result.message}`,
+      `Retrieved successfully: ${result.persisted}`,
+    ].join('\n');
   } catch (error) {
-    statusElement.textContent = 'Database test failed.';
+    statusElement.textContent = 'Persistence test failed.';
 
     resultsElement.textContent +=
-      `\n\nError: ${error instanceof Error ? error.message : String(error)}`;
+      `\n${error instanceof Error ? error.message : String(error)}`;
   } finally {
     testButton.disabled = false;
+  }
+});
+
+diagnosticsButton.addEventListener('click', async () => {
+  diagnosticsButton.disabled = true;
+  statusElement.textContent = 'Inspecting database...';
+
+  try {
+    const result = await connection.runDiagnostics();
+
+    statusElement.textContent = 'Database diagnostics completed!';
+
+    resultsElement.textContent = JSON.stringify(result, null, 2);
+  } catch (error) {
+    statusElement.textContent = 'Diagnostics failed.';
+
+    resultsElement.textContent =
+      error instanceof Error ? error.message : String(error);
+  } finally {
+    diagnosticsButton.disabled = false;
   }
 });
 

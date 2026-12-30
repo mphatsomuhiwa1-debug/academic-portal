@@ -1,5 +1,7 @@
+
 import type {
   DatabaseStatus,
+  DatabaseDiagnosticResult,
   PersistenceTestResult,
   WorkerRequest,
   WorkerResponse,
@@ -29,23 +31,6 @@ export class SQLiteConnection {
       event: MessageEvent<WorkerResponse>,
     ) => {
       const response = event.data;
-
-      if (response.id === 'initialisation') {
-        const pending = this.pendingRequests.get('initialisation');
-
-        if (!pending) return;
-
-        this.pendingRequests.delete('initialisation');
-
-        if (response.type === 'error') {
-          pending.reject(new Error(response.error));
-        } else if (response.type === 'ready') {
-          pending.resolve(response);
-        }
-
-        return;
-      }
-
       const pending = this.pendingRequests.get(response.id);
 
       if (!pending) return;
@@ -112,6 +97,23 @@ export class SQLiteConnection {
 
     if (response.type !== 'persistence-test-result') {
       throw new Error('Unexpected persistence test response.');
+    }
+
+    return response.payload;
+  }
+
+  async runDiagnostics(): Promise<DatabaseDiagnosticResult> {
+    await this.ready();
+
+    const id = `request-${++this.requestCounter}`;
+
+    const response = await this.sendRequest({
+      id,
+      type: 'database-diagnostics',
+    });
+
+    if (response.type !== 'database-diagnostics-result') {
+      throw new Error('Unexpected diagnostic response.');
     }
 
     return response.payload;

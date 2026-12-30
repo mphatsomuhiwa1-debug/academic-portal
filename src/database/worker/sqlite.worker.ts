@@ -44,7 +44,7 @@ async function initialiseDatabase(): Promise<void> {
   sql: 'PRAGMA foreign_keys = ON',
     });
 
-const appliedMigrations = runMigrations(opfsDatabase);
+const appliedMigrations = await runMigrations(opfsDatabase);
 
 console.info(
   `Study Hub database ready. Applied ${appliedMigrations} migration(s).`,

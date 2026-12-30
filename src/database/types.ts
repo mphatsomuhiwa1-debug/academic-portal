@@ -1,3 +1,4 @@
+
 export type DatabaseStatus = {
   ready: boolean;
   sqliteVersion: string;
@@ -11,10 +12,28 @@ export type PersistenceTestResult = {
   persisted: boolean;
 };
 
-export type WorkerRequest = {
-  id: string;
-  type: 'persistence-test';
+export type DatabaseDiagnosticResult = {
+  sqliteVersion: string;
+  databaseFilename: string;
+  tables: string[];
+  migrations: {
+    version: string;
+    appliedAt: string;
+  }[];
+  indexes: string[];
+  foreignKeyViolations: unknown[][];
+  integrityCheck: string[];
 };
+
+export type WorkerRequest =
+  | {
+      id: string;
+      type: 'persistence-test';
+    }
+  | {
+      id: string;
+      type: 'database-diagnostics';
+    };
 
 export type WorkerResponse =
   | {
@@ -26,6 +45,11 @@ export type WorkerResponse =
       id: string;
       type: 'persistence-test-result';
       payload: PersistenceTestResult;
+    }
+  | {
+      id: string;
+      type: 'database-diagnostics-result';
+      payload: DatabaseDiagnosticResult;
     }
   | {
       id: string;
