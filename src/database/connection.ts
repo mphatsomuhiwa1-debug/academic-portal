@@ -1,8 +1,6 @@
-
 import type {
   DatabaseStatus,
-  DatabaseDiagnosticResult,
-  PersistenceTestResult,
+  DatabaseValue,
   WorkerRequest,
   WorkerResponse,
 } from './types';
@@ -72,51 +70,34 @@ export class SQLiteConnection {
     return this.readyPromise;
   }
 
-  private sendRequest(
-    request: WorkerRequest,
-  ): Promise<WorkerResponse> {
-    return new Promise((resolve, reject) => {
-      this.pendingRequests.set(request.id, {
-        resolve,
-        reject,
-      });
-
-      this.worker.postMessage(request);
-    });
-  }
-
-  async runPersistenceTest(): Promise<PersistenceTestResult> {
+  async query(
+    sql: string,
+    bind: DatabaseValue[] = [],
+  ): Promise<unknown[][]> {
     await this.ready();
 
     const id = `request-${++this.requestCounter}`;
 
-    const response = await this.sendRequest({
-      id,
-      type: 'persistence-test',
-    });
+    const response = await new Promise<WorkerResponse>(
+      (resolve, reject) => {
+        const request: WorkerRequest = {
+          id,
+          type: 'query',
+          sql,
+          bind,
+        };
 
-    if (response.type !== 'persistence-test-result') {
-      throw new Error('Unexpected persistence test response.');
+        this.pendingRequests.set(id, { resolve, reject });
+
+        this.worker.postMessage(request);
+      },
+    );
+
+    if (response.type !== 'query-result') {
+      throw new Error('Unexpected database query response.');
     }
 
-    return response.payload;
-  }
-
-  async runDiagnostics(): Promise<DatabaseDiagnosticResult> {
-    await this.ready();
-
-    const id = `request-${++this.requestCounter}`;
-
-    const response = await this.sendRequest({
-      id,
-      type: 'database-diagnostics',
-    });
-
-    if (response.type !== 'database-diagnostics-result') {
-      throw new Error('Unexpected diagnostic response.');
-    }
-
-    return response.payload;
+    return response.payload.rows;
   }
 
   terminate(): void {
