@@ -46,7 +46,7 @@ async function initialiseDatabase(): Promise<void> {
     const appliedMigrations = await runMigrations(opfsDatabase);
 
     console.info(
-      `Study Hub database ready. Applied ${appliedMigrations} migration(s).`,
+      `Study Hub. database ready. Applied ${appliedMigrations} migration(s).`,
     );
 
     database = opfsDatabase as typeof database;

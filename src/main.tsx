@@ -1,52 +1,81 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+
 import App from './App';
+import { studyHubDatabase } from './database';
+import { SplashScreen } from './components/splash/SplashScreen';
+
 import './index.css';
 
-// ============================================================
-// REGISTER SERVICE WORKER
-// ============================================================
+const SPLASH_DURATION = 3500;
+const EXIT_DURATION = 400;
 
-const registerServiceWorker = () => {
- if ('serviceWorker' in navigator) {
- window.addEventListener('load', () => {
- navigator.serviceWorker
- .register('/sw.js')
- .then((registration) => {
- console.log(' Service Worker registered:', registration);
+const delay = (milliseconds: number) =>
+  new Promise<void>((resolve) => setTimeout(resolve, milliseconds));
 
- // Check for updates every hour
- setInterval(() => {
- registration.update();
- }, 60 * 60 * 1000);
- })
- .catch((error) => {
- console.error(' Service Worker registration failed:', error);
- });
- });
- }
-};
+async function startApplication() {
+  const rootElement = document.getElementById('root');
 
-// ============================================================
-// REQUEST PUSH NOTIFICATION PERMISSION
-// ============================================================
+  if (!rootElement) {
+    throw new Error('Root element not found.');
+  }
 
-const requestNotificationPermission = async () => {
- if ('Notification' in window && Notification.permission === 'default') {
- const permission = await Notification.requestPermission();
- console.log(' Notification permission:', permission);
- }
-};
+  const root = createRoot(rootElement);
 
-// ============================================================
-// APP START
-// ============================================================
+  // Display the Study Hub splash screen.
+  root.render(
+    <StrictMode>
+      <SplashScreen />
+    </StrictMode>
+  );
 
-registerServiceWorker();
-requestNotificationPermission();
+  try {
+    // Start the local database.
+    const databaseReady = studyHubDatabase.initialise();
 
-createRoot(document.getElementById('root')!).render(
- <StrictMode>
- <App />
- </StrictMode>
-);
+    // Keep the splash screen visible for at least 3.5 seconds.
+    await Promise.all([
+      databaseReady,
+      delay(SPLASH_DURATION),
+    ]);
+
+    // Begin the splash screen exit animation.
+    root.render(
+      <StrictMode>
+        <SplashScreen isExiting />
+      </StrictMode>
+    );
+
+    await delay(EXIT_DURATION);
+
+    // Load the main application.
+    root.render(
+      <StrictMode>
+        <App />
+      </StrictMode>
+    );
+  } catch (error) {
+    console.error('Failed to start Study Hub:', error);
+
+    root.render(
+      <main
+        style={{
+          minHeight: '100vh',
+          display: 'grid',
+          placeItems: 'center',
+          padding: '24px',
+          textAlign: 'center',
+          fontFamily: 'sans-serif',
+        }}
+      >
+        <div>
+          <h1>Study Hub</h1>
+          <p>We couldn't initialise the application.</p>
+          <p>Please refresh and try again.</p>
+        </div>
+      </main>
+    );
+  }
+}
+
+void startApplication();

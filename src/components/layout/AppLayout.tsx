@@ -1,33 +1,36 @@
-import React from 'react';
-import { useAcademic } from '../../context/AcademicContext';
+
+import { useState } from 'react';
+import { Sidebar, type NavigationTab } from './Sidebar';
 import { Header } from './Header';
-import { Sidebar } from './Sidebar';
 import { MobileNav } from './MobileNav';
 import { TodayHub } from '../today/TodayHub';
 import { SyllabusView } from '../syllabus/SyllabusView';
 import { StudyView } from '../study/StudyView';
+import './layout.css';
 
-export const AppLayout: React.FC = () => {
-  const { activeTab } = useAcademic();
+export const AppLayout = () => {
+  const [activeTab, setActiveTab] = useState<NavigationTab>('today');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans selection:bg-indigo-500 selection:text-white">
-      {/* Header - Always visible */}
-      <Header />
+    <div className="study-app-layout">
+      <Header activeTab={activeTab} />
 
-      <div className="flex flex-1 overflow-hidden">
-        {/* Sidebar - Desktop only */}
-        <Sidebar />
+      <div className="study-app-body">
+        <Sidebar
+          activeTab={activeTab}
+          onNavigate={setActiveTab}
+          collapsed={sidebarCollapsed}
+          onToggle={() => setSidebarCollapsed((current) => !current)}
+        />
 
-        {/* Main Content */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+        <main className="study-main-content">
           {activeTab === 'today' && <TodayHub />}
           {activeTab === 'syllabus' && <SyllabusView />}
           {activeTab === 'study' && <StudyView />}
         </main>
       </div>
 
-      {/* Mobile Navigation - Bottom */}
       <MobileNav />
     </div>
   );

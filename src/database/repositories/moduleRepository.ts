@@ -57,6 +57,69 @@ function mapModule(row: unknown[]): LocalModule {
 }
 
 export class ModuleRepository {
+    async syncFromCloud(
+  modules: {
+    id: string;
+    name: string;
+    code: string | null;
+    yearOfStudy: number;
+    periodSequence: number;
+  }[],
+): Promise<LocalModule[]> {
+  const now = new Date().toISOString();
+  const syncedModules: LocalModule[] = [];
+
+  for (const module of modules) {
+    const rows = await this.database.query(
+      `
+        INSERT INTO local_modules (
+          id,
+          cloud_module_id,
+          name,
+          code,
+          academic_year,
+          semester,
+          cached_at,
+          archived_at,
+          created_at,
+          updated_at
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)
+
+        ON CONFLICT(cloud_module_id)
+        DO UPDATE SET
+          name = excluded.name,
+          code = excluded.code,
+          academic_year = excluded.academic_year,
+          semester = excluded.semester,
+          cached_at = excluded.cached_at,
+          archived_at = NULL,
+          updated_at = excluded.updated_at
+
+        RETURNING ${MODULE_COLUMNS}
+      `,
+      [
+        crypto.randomUUID(),
+        module.id,
+        module.name,
+        module.code ?? '',
+        `Year ${module.yearOfStudy}`,
+        `Period ${module.periodSequence}`,
+        now,
+        now,
+        now,
+      ],
+    );
+
+    if (!rows.length) {
+      throw new Error(`Failed to sync module: ${module.name}`);
+    }
+
+    syncedModules.push(mapModule(rows[0]));
+  }
+
+  return syncedModules;
+}
   private readonly database: SQLiteConnection;
 
   constructor(database: SQLiteConnection) {
