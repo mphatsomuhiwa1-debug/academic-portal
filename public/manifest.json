@@ -1,6 +1,6 @@
 {
-  "name": "Study Hub — Academic OS",
-  "short_name": "Study Hub",
+  "name": "Study Hub. — Academic OS",
+  "short_name": "Study Hub.",
   "description": "Track your modules, topics, assessments, and study sessions.",
   "start_url": "/",
   "display": "standalone",

@@ -1,36 +1,55 @@
-import React from 'react';
-import { useAcademic, type TabType } from '../../context/AcademicContext';
-import { LayoutDashboard, BookOpen, Clock } from 'lucide-react';
+import {
+  LayoutDashboard,
+  BookOpen,
+  GraduationCap,
+  Repeat,
+  History,
+} from 'lucide-react';
 
-export const MobileNav: React.FC = () => {
-  const { activeTab, setActiveTab } = useAcademic();
+import type { NavigationTab } from './Sidebar';
+import './mobile-nav.css';
 
-  const items: { id: TabType; label: string; icon: React.ElementType }[] = [
-    { id: 'today', label: 'Today', icon: LayoutDashboard },
-    { id: 'syllabus', label: 'Syllabus', icon: BookOpen },
-    { id: 'study', label: 'Study', icon: Clock },
-  ];
+interface MobileNavProps {
+  activeTab: NavigationTab;
+  onNavigate: (tab: NavigationTab) => void;
+}
 
+const mobileItems = [
+  { id: 'today', label: 'Today', icon: LayoutDashboard },
+  { id: 'syllabus', label: 'Syllabus', icon: BookOpen },
+  { id: 'study', label: 'Study', icon: GraduationCap },
+  { id: 'revision', label: 'Revision', icon: Repeat },
+  { id: 'history', label: 'History', icon: History },
+] as const;
+
+export function MobileNav({
+  activeTab,
+  onNavigate,
+}: MobileNavProps) {
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-black border-t border-[#1a1a1a] px-2 py-1.5 flex items-center justify-around">
-      {items.map((item) => {
-        const Icon = item.icon;
-        const isActive = activeTab === item.id;
-        return (
-          <button
-            key={item.id}
-            onClick={() => setActiveTab(item.id)}
-            className={`flex flex-col items-center justify-center py-1 px-3 rounded-lg transition-colors ${
-              isActive
-                ? 'text-white font-bold'
-                : 'text-white/40 hover:text-white/60'
-            }`}
-          >
-            <Icon className="w-5 h-5" />
-            <span className="text-[10px] mt-0.5">{item.label}</span>
-          </button>
-        );
-      })}
+    <nav className="mobile-nav-wrapper" aria-label="Mobile navigation">
+      <div className="mobile-nav-pill">
+        {mobileItems.map((item) => {
+          const Icon = item.icon;
+          const isActive = activeTab === item.id;
+
+          return (
+            <button
+              key={item.id}
+              type="button"
+              className={`mobile-nav-item ${
+                isActive ? 'mobile-nav-active' : ''
+              }`}
+              onClick={() => onNavigate(item.id)}
+              aria-label={item.label}
+              aria-current={isActive ? 'page' : undefined}
+            >
+              <Icon size={20} strokeWidth={isActive ? 2.5 : 2} />
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+      </div>
     </nav>
   );
-};
+}

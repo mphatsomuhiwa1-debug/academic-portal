@@ -6,6 +6,8 @@ import {
   academicYears,
   academicPeriods,
   users,
+  modules,
+  programmeModules,
 } from "../../db/schema.js";
 
 import {
@@ -216,4 +218,55 @@ export async function updateStudentAcademicRecord(
 
     return newRecord;
   });
+}
+
+export async function getMyProgrammeModules(userId: string) {
+  const [academicRecord] = await db
+    .select({
+      programmeId: studentAcademicRecords.programmeId,
+      yearOfStudy: studentAcademicRecords.yearOfStudy,
+      periodSequence: academicPeriods.sequence,
+    })
+    .from(studentAcademicRecords)
+    .innerJoin(
+      academicPeriods,
+      eq(studentAcademicRecords.academicPeriodId, academicPeriods.id)
+    )
+    .where(
+      and(
+        eq(studentAcademicRecords.userId, userId),
+        eq(studentAcademicRecords.isCurrent, true)
+      )
+    )
+    .limit(1);
+
+  if (!academicRecord) {
+    return [];
+  }
+
+  return db
+    .select({
+      id: modules.id,
+      name: modules.name,
+      code: modules.code,
+      description: modules.description,
+      creditHours: modules.creditHours,
+      yearOfStudy: programmeModules.yearOfStudy,
+      periodSequence: programmeModules.periodSequence,
+      isCompulsory: programmeModules.isCompulsory,
+    })
+    .from(programmeModules)
+    .innerJoin(
+      modules,
+      eq(programmeModules.moduleId, modules.id)
+    )
+    .where(
+      and(
+        eq(programmeModules.programmeId, academicRecord.programmeId),
+        eq(programmeModules.yearOfStudy, academicRecord.yearOfStudy),
+        eq(programmeModules.periodSequence, academicRecord.periodSequence),
+        eq(modules.isActive, true)
+      )
+    )
+    .orderBy(asc(modules.name));
 }

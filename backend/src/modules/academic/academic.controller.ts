@@ -5,6 +5,7 @@ import {
   getInstitutions,
   getInstitutionProgrammes,
   getInstitutionAcademicPeriods,
+  getMyProgrammeModules,
 } from "./academic.service.js";
 
 import { institutionIdParamsSchema } from "./academic.schemas.js";
@@ -171,6 +172,23 @@ export async function updateMyAcademicRecordController(
       }
     }
 
+    next(error);
+  }
+}
+
+export async function getMyProgrammeModulesController(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const modules = await getMyProgrammeModules(req.auth!.userId);
+
+    res.status(200).json({
+      success: true,
+      data: modules,
+    });
+  } catch (error) {
     next(error);
   }
 }

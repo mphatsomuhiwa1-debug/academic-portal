@@ -87,6 +87,14 @@ export const authApi = {
     });
   },
 
+  forgotPassword(email: string) {
+  return apiRequest<MessageResponse>('/auth/forgot-password', {
+    method: 'POST',
+    body: { email },
+  });
+},
+
+
   login(input: LoginInput) {
     return apiRequest<LoginResponse>('/auth/login', {
       method: 'POST',

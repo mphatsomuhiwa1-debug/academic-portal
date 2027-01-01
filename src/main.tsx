@@ -1,11 +1,14 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
+// Global design system + Tailwind MUST load first
+import './index.css';
+// Auth screen styles loaded after variables are defined
+import './components/auth/auth.css';
+
 import App from './App';
 import { studyHubDatabase } from './database';
 import { SplashScreen } from './components/splash/SplashScreen';
-
-import './index.css';
 
 const SPLASH_DURATION = 3500;
 const EXIT_DURATION = 400;

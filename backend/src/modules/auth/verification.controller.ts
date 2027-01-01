@@ -97,7 +97,7 @@ export async function verifyEmailController(
     return res.status(200).json({
       status: "success",
       message:
-        "Your email has been verified successfully. Welcome to Study Hub!",
+        "Your email has been verified successfully. Welcome to Study Hub.!",
     });
   } catch (error) {
     if (error instanceof z.ZodError) {

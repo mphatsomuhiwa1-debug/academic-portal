@@ -1,4 +1,3 @@
-
 import {
   createContext,
   useContext,
@@ -28,6 +27,7 @@ interface AuthContextType {
   register: (input: RegisterInput) => Promise<void>;
   verifyEmail: (token: string) => Promise<void>;
   resendVerification: (email: string) => Promise<void>;
+  forgotPassword: (email: string) => Promise<void>;
   login: (input: LoginInput) => Promise<void>;
   logout: () => Promise<void>;
   logoutAll: () => Promise<void>;
@@ -131,6 +131,24 @@ export function AuthProvider({
     }
   };
 
+  // ─── PASSWORD RESET ────────────────────────────────
+
+  const forgotPassword = async (email: string) => {
+    setError(null);
+
+    try {
+      await authService.forgotPassword(email);
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : 'Unable to process your request. Please try again.';
+
+      setError(message);
+      throw err;
+    }
+  };
+
   // ─── LOGIN ────────────────────────────────────────
 
   const login = async (input: LoginInput) => {
@@ -181,6 +199,7 @@ export function AuthProvider({
         register,
         verifyEmail,
         resendVerification,
+        forgotPassword,
         login,
         logout,
         logoutAll,

@@ -65,3 +65,79 @@
     overflow: visible;
   }
 }
+
+
+.study-app-layout {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--color-background);
+  color: var(--color-text-primary);
+}
+
+.study-app-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+.study-main-content {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 32px 36px;
+}
+
+.study-view-enter {
+  animation: study-view-enter 220ms ease-out;
+}
+
+@keyframes study-view-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.study-app-layout button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .study-main-content {
+    padding: 24px;
+  }
+}
+
+@media (max-width: 600px) {
+  .study-app-layout {
+    overflow: visible;
+  }
+
+  .study-app-body {
+    overflow: visible;
+  }
+
+  .study-main-content {
+    padding: 20px 16px 100px;
+    overflow: visible;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .study-view-enter {
+    animation: none;
+  }
+}

@@ -25,6 +25,10 @@ export const authService = {
     return authApi.resendVerification(email);
   },
 
+  async forgotPassword(email: string) {
+    return authApi.forgotPassword(email);
+  },
+
   async login(input: LoginInput): Promise<Student> {
     const response = await authApi.login(input);
 

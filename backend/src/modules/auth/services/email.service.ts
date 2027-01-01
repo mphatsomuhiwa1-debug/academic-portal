@@ -102,7 +102,7 @@ function renderBrandedEmail(options: BrandedEmailOptions): string {
  <head>
  <meta charset="UTF-8">
  <meta name="viewport" content="width=device-width, initial-scale=1.0">
- <title>${safe.badge} | Study Hub</title>
+ <title>${safe.badge} | Study Hub.</title>
  </head>
 
  <body style="
@@ -143,7 +143,7 @@ function renderBrandedEmail(options: BrandedEmailOptions): string {
  letter-spacing: -1.2px;
  color: ${BRAND.charcoal};
  ">
- Study Hub<span style="color: ${BRAND.blue};">.</span>
+ Study Hub.<span style="color: ${BRAND.blue};">.</span>
  </span>
 
  </td>
@@ -308,7 +308,7 @@ function renderBrandedEmail(options: BrandedEmailOptions): string {
  font-weight: 700;
  color: ${BRAND.charcoal};
  ">
- Study Hub
+ Study Hub.
  </p>
 
  <p style="
@@ -374,11 +374,11 @@ export async function sendVerificationEmail(
 
  noticeTitle: "A little heads-up",
  noticeText:
- "This verification link expires in 30 minutes and can only be used once. If you didn't create a Study Hub account, you can safely ignore this email.",
+ "This verification link expires in 30 minutes and can only be used once. If you didn't create a Study Hub. account, you can safely ignore this email.",
  });
 
  const text = `
-STUDY HUB
+Study Hub.
 
 Your academic journey starts here.
 
@@ -396,9 +396,9 @@ ${verificationUrl}
 A LITTLE HEADS-UP
 This verification link expires in 30 minutes and can only be used once.
 
-If you didn't create a Study Hub account, you can safely ignore this email.
+If you didn't create a Study Hub. account, you can safely ignore this email.
 
-Study Hub
+Study Hub.
 Helping students make every academic day count.
 Built with purpose by MetricsLabs Africa.
  `;
@@ -406,7 +406,7 @@ Built with purpose by MetricsLabs Africa.
  const { data, error } = await resend.emails.send({
  from: EMAIL_FROM,
  to: email,
- subject: "Welcome to Study Hub — verify your email",
+ subject: "Welcome to Study Hub. — verify your email",
  html,
  text,
  });
@@ -430,13 +430,13 @@ export async function sendPasswordResetEmail(
  const name = firstName.trim();
 
  const html = renderBrandedEmail({
- preheader: "Reset your Study Hub password securely.",
+ preheader: "Reset your Study Hub. password securely.",
  badge: "Account security",
  heading: "Let's get you back on track.",
  greeting: name,
 
  paragraphs: [
- "We received a request to reset your Study Hub password.",
+ "We received a request to reset your Study Hub. password.",
  "No worries — you can create a new password using the button below.",
  ],
 
@@ -449,13 +449,13 @@ export async function sendPasswordResetEmail(
  });
 
  const text = `
-STUDY HUB
+Study Hub.
 
 Let's get you back on track.
 
 Hi ${name},
 
-We received a request to reset your Study Hub password.
+We received a request to reset your Study Hub. password.
 
 You can create a new password using this link:
 
@@ -466,7 +466,7 @@ This password-reset link expires in 30 minutes and can only be used once.
 
 If you didn't request a password reset, simply ignore this email.
 
-Study Hub
+Study Hub.
 Helping students make every academic day count.
 Built with purpose by MetricsLabs Africa.
  `;
@@ -474,7 +474,7 @@ Built with purpose by MetricsLabs Africa.
  const { error } = await resend.emails.send({
  from: EMAIL_FROM,
  to: email,
- subject: "Reset your Study Hub password",
+ subject: "Reset your Study Hub. password",
  html,
  text,
  });
@@ -492,18 +492,18 @@ export async function sendWelcomeEmail(
  const name = firstName.trim();
 
  const html = renderBrandedEmail({
- preheader: "Your Study Hub account is ready. Let's get started!",
- badge: "Welcome to Study Hub",
+ preheader: "Your Study Hub. account is ready. Let's get started!",
+ badge: "Welcome to Study Hub.",
  heading: "Your academic journey starts here.",
  greeting: name,
 
  paragraphs: [
- "Your email has been verified and your Study Hub account is now active.",
- "Study Hub is designed to help you bring structure to your academic life, stay organised and make every study session count.",
+ "Your email has been verified and your Study Hub. account is now active.",
+ "Study Hub. is designed to help you bring structure to your academic life, stay organised and make every study session count.",
  "We're glad to have you with us. It's time to make your academic days count.",
  ],
 
- buttonLabel: "Explore Study Hub",
+ buttonLabel: "Explore Study Hub.",
  actionUrl: process.env.APP_URL ?? "http://localhost:5173",
 
  noticeTitle: "A little reminder",
@@ -512,25 +512,25 @@ export async function sendWelcomeEmail(
  });
 
  const text = `
-STUDY HUB
+Study Hub.
 
 Your academic journey starts here.
 
 Hi ${name},
 
-Your email has been verified and your Study Hub account is now active.
+Your email has been verified and your Study Hub. account is now active.
 
-Study Hub is designed to help you bring structure to your academic life, stay organised and make every study session count.
+Study Hub. is designed to help you bring structure to your academic life, stay organised and make every study session count.
 
 We're glad to have you with us. It's time to make your academic days count.
 
-Explore Study Hub:
+Explore Study Hub.:
 ${process.env.APP_URL ?? "http://localhost:5173"}
 
 A LITTLE REMINDER
 Your academic journey is yours to shape. Start by setting up your semester and organising your learning activities.
 
-Study Hub
+Study Hub.
 Helping students make every academic day count.
 Built with purpose by MetricsLabs Africa.
  `;
@@ -538,7 +538,7 @@ Built with purpose by MetricsLabs Africa.
  const { error } = await resend.emails.send({
  from: EMAIL_FROM,
  to: email,
- subject: "You're in! Welcome to Study Hub ",
+ subject: "You're in! Welcome to Study Hub. ",
  html,
  text,
  });
@@ -556,42 +556,42 @@ export async function sendPasswordChangedEmail(
   const name = firstName.trim();
 
   const html = renderBrandedEmail({
-    preheader: "Your Study Hub password has been changed.",
+    preheader: "Your Study Hub. password has been changed.",
     badge: "Security notification",
     heading: "Your password has been updated.",
     greeting: name,
 
     paragraphs: [
-      "This is a confirmation that your Study Hub account password has been successfully changed.",
+      "This is a confirmation that your Study Hub. account password has been successfully changed.",
       "You can now use your new password the next time you sign in.",
     ],
 
-    buttonLabel: "Go to Study Hub",
+    buttonLabel: "Go to Study Hub.",
     actionUrl: process.env.APP_URL ?? "http://localhost:5173",
 
     noticeTitle: "Wasn't this you?",
     noticeText:
-      "If you didn't make this change, contact the Study Hub support team immediately and secure your account.",
+      "If you didn't make this change, contact the Study Hub. support team immediately and secure your account.",
   });
 
   const text = `
-STUDY HUB
+Study Hub.
 
 Your password has been updated.
 
 Hi ${name},
 
-This is a confirmation that your Study Hub account password has been successfully changed.
+This is a confirmation that your Study Hub. account password has been successfully changed.
 
 You can now use your new password the next time you sign in.
 
-Visit Study Hub:
+Visit Study Hub.:
 ${process.env.APP_URL ?? "http://localhost:5173"}
 
 WASN'T THIS YOU?
-If you didn't make this change, contact the Study Hub support team immediately and secure your account.
+If you didn't make this change, contact the Study Hub. support team immediately and secure your account.
 
-Study Hub
+Study Hub.
 Helping students make every academic day count.
 Built with purpose by MetricsLabs Africa.
   `;
@@ -599,7 +599,7 @@ Built with purpose by MetricsLabs Africa.
   const { error } = await resend.emails.send({
     from: EMAIL_FROM,
     to: email,
-    subject: "Your Study Hub password has been changed",
+    subject: "Your Study Hub. password has been changed",
     html,
     text,
   });

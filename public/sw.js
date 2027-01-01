@@ -1,5 +1,5 @@
 // ============================================================
-// STUDY HUB — Service Worker
+// Study Hub. — Service Worker
 // ============================================================
 
 const CACHE_NAME = 'study-hub-v1';
@@ -133,7 +133,7 @@ self.addEventListener('push', (event) => {
  };
 
  event.waitUntil(
- self.registration.showNotification(data.title || ' Study Hub', options)
+ self.registration.showNotification(data.title || ' Study Hub.', options)
  );
 });
 

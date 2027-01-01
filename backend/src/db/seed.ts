@@ -24,7 +24,7 @@ function requireRecord<T>(
 }
 
 async function seedDatabase() {
-  console.log("Starting Study Hub development seed...");
+  console.log("Starting Study Hub. development seed...");
 
   // 1. Create or retrieve the demonstration institution.
   let [institution] = await db
@@ -46,7 +46,7 @@ async function seedDatabase() {
         shortName: "MDU",
         institutionType: "university",
         countryCode: "MW",
-        description: "Demonstration institution for Study Hub development.",
+        description: "Demonstration institution for Study Hub. development.",
         isActive: true,
       })
       .returning();
@@ -245,7 +245,7 @@ async function seedDatabase() {
     }
   }
 
-  console.log("Study Hub development seed completed!");
+  console.log("Study Hub. development seed completed!");
   console.log({
     institution: institutionRecord.name,
     programme: programmeRecord.name,

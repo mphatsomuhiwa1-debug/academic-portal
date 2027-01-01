@@ -12,7 +12,7 @@ async function startServer() {
     await testDatabaseConnection();
 
     app.listen(PORT, () => {
-      console.log(`Study Hub server is running on port ${PORT}`);
+      console.log(`Study Hub. server is running on port ${PORT}`);
     });
   } catch (error) {
     console.error(

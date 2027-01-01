@@ -1,4 +1,3 @@
-
 import { ThemeProvider } from './theme/ThemeContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { LocalAcademicProvider } from './context/LocalAcademicContext';
@@ -9,7 +8,14 @@ function AppContent() {
 
   if (isLoading) {
     return (
-      <main className="min-h-screen bg-[var(--color-background)] text-[var(--color-text-primary)] flex items-center justify-center">
+      <main
+        className="min-h-screen flex items-center justify-center"
+        style={{
+          minHeight: '100vh',
+          background: 'var(--color-background)',
+          color: 'var(--color-text-primary)',
+        }}
+      >
         Preparing your workspace...
       </main>
     );
@@ -20,12 +26,22 @@ function AppContent() {
   }
 
   return (
-    <main className="min-h-screen bg-[var(--color-background)] text-[var(--color-text-primary)] flex items-center justify-center">
+    <main
+      className="min-h-screen flex items-center justify-center"
+      style={{
+        minHeight: '100vh',
+        background: 'var(--color-background)',
+        color: 'var(--color-text-primary)',
+      }}
+    >
       <div className="text-center">
         <h1 className="text-3xl font-semibold">
           Welcome, {user.firstName}.
         </h1>
-        <p className="mt-2 text-sm text-[var(--color-text-secondary)]">
+        <p
+          className="mt-2 text-sm"
+          style={{ color: 'var(--color-text-secondary)' }}
+        >
           Your academic workspace is ready.
         </p>
       </div>

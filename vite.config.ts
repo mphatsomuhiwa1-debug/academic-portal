@@ -10,11 +10,17 @@ export default defineConfig({
   ],
 
   server: {
-    headers: {
-      'Cross-Origin-Opener-Policy': 'same-origin',
-      'Cross-Origin-Embedder-Policy': 'require-corp',
+  headers: {
+    'Cross-Origin-Opener-Policy': 'same-origin',
+    'Cross-Origin-Embedder-Policy': 'require-corp',
+  },
+  proxy: {
+    '/api': {
+      target: 'http://localhost:5000',
+      changeOrigin: true,
     },
   },
+},
 
   optimizeDeps: {
     exclude: ['@sqlite.org/sqlite-wasm'],

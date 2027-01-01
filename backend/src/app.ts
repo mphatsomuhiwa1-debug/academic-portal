@@ -40,7 +40,7 @@ app.use("/api/study-planning", studyScheduleRouter);
 app.get("/api/health", (_req, res) => {
   res.status(200).json({
     status: "success",
-    message: "STUDY HUB Server is running",
+    message: "Study Hub. Server is running",
   });
 });
 

@@ -1,3 +1,4 @@
+
 import {
   createContext,
   useCallback,
@@ -25,9 +26,20 @@ import type {
   UpdateTopicInput,
 } from '../database/repositories/topicRepository';
 
+import type {
+  LocalAssessment,
+  AssessmentCategory,
+  CreateAssessmentInput,
+  UpdateAssessmentInput,
+} from '../database/repositories/assessmentRepository';
+
 interface LocalAcademicContextType {
   modules: LocalModule[];
   topics: LocalTopic[];
+
+  assessments: LocalAssessment[];
+  assessmentCategories: AssessmentCategory[];
+
   isLoading: boolean;
   error: string | null;
 
@@ -47,6 +59,25 @@ interface LocalAcademicContextType {
   ) => Promise<LocalTopic>;
   archiveTopic: (id: string) => Promise<void>;
 
+  createAssessment: (
+    input: CreateAssessmentInput,
+  ) => Promise<LocalAssessment>;
+
+  updateAssessment: (
+    id: string,
+    input: UpdateAssessmentInput,
+  ) => Promise<LocalAssessment>;
+
+  markAssessmentSubmitted: (id: string) => Promise<LocalAssessment>;
+
+  recordAssessmentGrade: (
+    id: string,
+    scoreAchieved: number,
+    feedback?: string,
+  ) => Promise<LocalAssessment>;
+
+  deleteAssessment: (id: string) => Promise<void>;
+
   syncProgrammeModules: () => Promise<void>;
 }
 
@@ -60,6 +91,12 @@ export function LocalAcademicProvider({
 }) {
   const [modules, setModules] = useState<LocalModule[]>([]);
   const [topics, setTopics] = useState<LocalTopic[]>([]);
+
+  const [assessments, setAssessments] = useState<LocalAssessment[]>([]);
+  const [assessmentCategories, setAssessmentCategories] = useState<
+    AssessmentCategory[]
+  >([]);
+
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -68,14 +105,25 @@ export function LocalAcademicProvider({
 
     const activeModules = await studyHubDatabase.modules.listActive();
 
-    const moduleTopics = await Promise.all(
-      activeModules.map((module) =>
-        studyHubDatabase.topicService.getModuleTopics(module.id),
+    const [
+      moduleTopics,
+      localAssessments,
+      categories,
+    ] = await Promise.all([
+      Promise.all(
+        activeModules.map((module) =>
+          studyHubDatabase.topicService.getModuleTopics(module.id),
+        ),
       ),
-    );
+      studyHubDatabase.assessments.list(),
+      studyHubDatabase.assessments.listCategories(),
+    ]);
 
     setModules(activeModules);
     setTopics(moduleTopics.flat());
+
+    setAssessments(localAssessments);
+    setAssessmentCategories(categories);
   }, []);
 
   useEffect(() => {
@@ -146,6 +194,56 @@ export function LocalAcademicProvider({
     await refreshAcademicData();
   };
 
+  const createAssessment = async (
+    input: CreateAssessmentInput,
+  ) => {
+    const assessment = await studyHubDatabase.assessments.create(input);
+    await refreshAcademicData();
+    return assessment;
+  };
+
+  const updateAssessment = async (
+    id: string,
+    input: UpdateAssessmentInput,
+  ) => {
+    const assessment = await studyHubDatabase.assessments.update(
+      id,
+      input,
+    );
+
+    await refreshAcademicData();
+    return assessment;
+  };
+
+  const markAssessmentSubmitted = async (id: string) => {
+    const assessment =
+      await studyHubDatabase.assessments.markSubmitted(id);
+
+    await refreshAcademicData();
+    return assessment;
+  };
+
+  const recordAssessmentGrade = async (
+    id: string,
+    scoreAchieved: number,
+    feedback?: string,
+  ) => {
+    const assessment =
+      await studyHubDatabase.assessments.recordGrade(
+        id,
+        scoreAchieved,
+        feedback,
+      );
+
+    await refreshAcademicData();
+    return assessment;
+  };
+
+  const deleteAssessment = async (id: string) => {
+    await studyHubDatabase.assessments.delete(id);
+    await refreshAcademicData();
+  };
+
   const syncProgrammeModules = async (): Promise<void> => {
     const accessToken = authService.getAccessToken();
 
@@ -155,8 +253,6 @@ export function LocalAcademicProvider({
 
     await academicSyncService.syncProgrammeModules(accessToken);
 
-    // Reload modules and topics from SQLite so the UI reflects
-    // whatever the sync service wrote locally.
     await refreshAcademicData();
   };
 
@@ -165,15 +261,29 @@ export function LocalAcademicProvider({
       value={{
         modules,
         topics,
+
+        assessments,
+        assessmentCategories,
+
         isLoading,
         error,
+
         refreshAcademicData,
+
         createModule,
         updateModule,
         archiveModule,
+
         createTopic,
         updateTopic,
         archiveTopic,
+
+        createAssessment,
+        updateAssessment,
+        markAssessmentSubmitted,
+        recordAssessmentGrade,
+        deleteAssessment,
+
         syncProgrammeModules,
       }}
     >

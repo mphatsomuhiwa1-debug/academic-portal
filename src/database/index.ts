@@ -3,6 +3,7 @@ import { SQLiteConnection } from './connection';
 
 import { ModuleRepository } from './repositories/moduleRepository';
 import { TopicRepository } from './repositories/topicRepository';
+import { AssessmentRepository } from './repositories/assessmentRepository';
 
 import { TopicService } from './services/topicService';
 
@@ -11,6 +12,7 @@ export class StudyHubDatabase {
 
   readonly modules: ModuleRepository;
   readonly topics: TopicRepository;
+  readonly assessments: AssessmentRepository;
 
   readonly topicService: TopicService;
 
@@ -19,10 +21,11 @@ export class StudyHubDatabase {
 
     this.modules = new ModuleRepository(this.connection);
     this.topics = new TopicRepository(this.connection);
+    this.assessments = new AssessmentRepository(this.connection);
 
     this.topicService = new TopicService(
       this.modules,
-      this.topics
+      this.topics,
     );
   }
 
